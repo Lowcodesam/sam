@@ -1,255 +1,623 @@
-```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Fitness Planner v2</title>
+<title>Agent Kanban Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    * {
-        box-sizing: border-box;
-    }
-    body {
-        font-family: 'Montserrat', sans-serif;
-        margin: 0;
-        background: linear-gradient(135deg, #111, #222, #111);
-        color: #fff;
-    }
-    header {
-        text-align: center;
-        padding: 2rem;
-        background: linear-gradient(90deg, #ff512f, #dd2476);
-        box-shadow: 0 0 15px rgba(0,0,0,0.5);
-    }
-    header h1 {
-        margin: 0;
-        font-size: 2.5rem;
-    }
-    main {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 2rem;
-    }
-    .planner-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        background: rgba(255,255,255,0.05);
-        padding: 1rem;
-        border-radius: 10px;
-        box-shadow: 0 0 20px rgba(255,255,255,0.1);
-    }
-    .planner-form input, .planner-form select, .planner-form button {
-        padding: 0.8rem;
-        border-radius: 5px;
-        border: none;
-        outline: none;
-        font-size: 1rem;
-    }
-    .planner-form input, .planner-form select {
-        background: rgba(255,255,255,0.1);
-        color: #fff;
-        flex: 1;
-    }
-    .planner-form input[type="number"] {
-        max-width: 100px;
-    }
-    .planner-form button {
-        background: linear-gradient(90deg, #ff512f, #dd2476);
-        color: #fff;
-        cursor: pointer;
-        transition: transform 0.2s ease, background 0.3s ease;
-    }
-    .planner-form button:hover {
-        transform: scale(1.05);
-        background: linear-gradient(90deg, #dd2476, #ff512f);
-    }
-    .workout-list {
-        margin-top: 2rem;
-    }
-    .day-section {
-        margin-bottom: 2rem;
-    }
-    .day-title {
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-        border-bottom: 2px solid rgba(255,255,255,0.2);
-        padding-bottom: 0.3rem;
-    }
-    .workout-card {
-        background: rgba(255,255,255,0.05);
-        padding: 1rem;
-        border-radius: 10px;
-        margin-bottom: 0.7rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        box-shadow: 0 0 10px rgba(255,255,255,0.05);
-    }
-    .workout-info {
-        flex: 1;
-    }
-    .workout-title {
-        font-weight: 700;
-        font-size: 1.2rem;
-        margin: 0 0 0.3rem 0;
-    }
-    .workout-meta {
-        font-size: 0.9rem;
-        color: #ccc;
-    }
-    .delete-btn {
-        background: none;
-        border: none;
-        color: #ff7675;
-        font-size: 1.5rem;
-        cursor: pointer;
-        transition: transform 0.2s ease;
-    }
-    .delete-btn:hover {
-        transform: scale(1.2);
-    }
-    .stats {
-        background: rgba(255,255,255,0.05);
-        padding: 1rem;
-        border-radius: 10px;
-        margin-top: 2rem;
-        box-shadow: 0 0 10px rgba(255,255,255,0.05);
-    }
-    .stats h2 {
-        margin-top: 0;
-        font-size: 1.5rem;
-    }
-    footer {
-        text-align: center;
-        padding: 1rem;
-        font-size: 0.8rem;
-        color: #888;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .api-key-area {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .api-key-area input {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+    color: #fff;
+    font-size: 0.8rem;
+    width: 260px;
+    outline: none;
+  }
+
+  .api-key-area input::placeholder { color: rgba(255,255,255,0.5); }
+
+  .api-key-area button {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    color: #fff;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+  }
+
+  .api-key-area button:hover { background: rgba(255,255,255,0.3); }
+
+  .board {
+    display: flex;
+    gap: 1.5rem;
+    padding: 2rem;
+    align-items: flex-start;
+    min-height: calc(100vh - 70px);
+  }
+
+  .column {
+    flex: 1;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 1.2rem;
+    min-width: 280px;
+    max-width: 380px;
+    border: 1px solid #334155;
+  }
+
+  .column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+
+  .column-title {
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .col-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .col-open .col-dot   { background: #64748b; }
+  .col-working .col-dot { background: #f59e0b; }
+  .col-finished .col-dot { background: #10b981; }
+
+  .task-count {
+    background: #334155;
+    border-radius: 20px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  /* Add task form inside Open column */
+  .add-task-form {
+    background: #0f172a;
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .add-task-form input,
+  .add-task-form select,
+  .add-task-form textarea {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #e2e8f0;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 0.6rem;
+  }
+
+  .add-task-form textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  .add-task-form select option { background: #1e293b; }
+
+  .add-task-form input:focus,
+  .add-task-form select:focus,
+  .add-task-form textarea:focus {
+    border-color: #6366f1;
+  }
+
+  .btn-add-task {
+    width: 100%;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    padding: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-add-task:hover { opacity: 0.85; }
+
+  /* Task cards */
+  .task-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.7rem;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+
+  .task-card:hover { border-color: #6366f1; transform: translateY(-1px); }
+
+  .task-card.processing {
+    border-color: #f59e0b;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { border-color: #f59e0b; }
+    50% { border-color: #fde68a; }
+  }
+
+  .task-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .task-desc {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 0.6rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+
+  .task-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 20px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.7rem;
+  }
+
+  .label-recruiter { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); }
+  .label-developer { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+  .label-designer  { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); }
+  .label-support   { background: rgba(239,68,68,0.2);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+  .task-actions {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: flex-end;
+  }
+
+  .btn-move {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    color: #94a3b8;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-move:hover {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #fff;
+  }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-delete:hover { background: rgba(239,68,68,0.15); }
+
+  /* Agent output */
+  .agent-output {
+    background: #0a1628;
+    border: 1px solid #1e3a5f;
+    border-radius: 6px;
+    padding: 0.7rem;
+    font-size: 0.75rem;
+    color: #7dd3fc;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    white-space: pre-wrap;
+    display: none;
+  }
+
+  .agent-output.visible { display: block; }
+
+  .spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #f59e0b;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-line {
+    font-size: 0.75rem;
+    color: #f59e0b;
+    margin-bottom: 0.5rem;
+    display: none;
+  }
+
+  .status-line.visible { display: block; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
+
 <header>
-    <h1>🔥 Fitness Planner v2 🔥</h1>
+  <h1>🤖 Agent Kanban Board</h1>
+  <div class="api-key-area">
+    <input type="password" id="apiKeyInput" placeholder="Anthropic API Key (voor agent)..." />
+    <button onclick="saveApiKey()">Opslaan</button>
+  </div>
 </header>
-<main>
-    <form class="planner-form" id="plannerForm">
-        <input type="text" id="exercise" placeholder="Oefening (bv. Push-ups)" required />
-        <input type="number" id="sets" placeholder="Sets" min="1" required />
-        <input type="number" id="reps" placeholder="Reps" min="1" required />
-        <input type="number" id="weight" placeholder="Gewicht (kg)" min="0" />
-        <select id="day" required>
-            <option value="">Dag kiezen</option>
-            <option>Maandag</option>
-            <option>Dinsdag</option>
-            <option>Woensdag</option>
-            <option>Donderdag</option>
-            <option>Vrijdag</option>
-            <option>Zaterdag</option>
-            <option>Zondag</option>
-        </select>
-        <button type="submit">+ Voeg toe</button>
-    </form>
-    <div class="workout-list" id="workoutList"></div>
-    <div class="stats" id="stats">
-        <h2>📊 Statistieken Deze Week</h2>
-        <p id="statTotal">Totale sets/reps: 0 sets, 0 reps</p>
-        <p id="statVolume">Totaal volume (kg): 0</p>
+
+<div class="board">
+
+  <!-- OPEN -->
+  <div class="column col-open">
+    <div class="column-header">
+      <div class="column-title">
+        <div class="col-dot"></div> Open
+      </div>
+      <span class="task-count" id="count-open">0</span>
     </div>
-</main>
-<footer>
-    &copy; 2024 Fitness Planner - v2 by AwesomeFit
-</footer>
+
+    <div class="add-task-form">
+      <input type="text" id="newTitle" placeholder="Taaknaam..." />
+      <textarea id="newDesc" placeholder="Omschrijving (optioneel)..."></textarea>
+      <select id="newLabel">
+        <option value="recruiter">🤖 Recruiter Agent</option>
+        <option value="developer">💻 Developer Agent</option>
+        <option value="designer">🎨 Designer Agent</option>
+        <option value="support">🎧 Support Agent</option>
+      </select>
+      <button class="btn-add-task" onclick="addTask()">+ Nieuwe taak aanmaken</button>
+    </div>
+
+    <div id="col-open"></div>
+  </div>
+
+  <!-- WORKING -->
+  <div class="column col-working">
+    <div class="column-header">
+      <div class="column-title">
+        <div class="col-dot"></div> Working
+      </div>
+      <span class="task-count" id="count-working">0</span>
+    </div>
+    <div id="col-working"></div>
+  </div>
+
+  <!-- FINISHED -->
+  <div class="column col-finished">
+    <div class="column-header">
+      <div class="column-title">
+        <div class="col-dot"></div> Finished
+      </div>
+      <span class="task-count" id="count-finished">0</span>
+    </div>
+    <div id="col-finished"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-    const form = document.getElementById('plannerForm');
-    const workoutList = document.getElementById('workoutList');
-    const statTotal = document.getElementById('statTotal');
-    const statVolume = document.getElementById('statVolume');
+  // ── State ──────────────────────────────────────────────────────────────────
+  let tasks = JSON.parse(localStorage.getItem('kanban_tasks') || '[]');
+  let apiKey = localStorage.getItem('kanban_api_key') || '';
 
-    let workouts = JSON.parse(localStorage.getItem('workouts_v2')) || [];
+  if (apiKey) document.getElementById('apiKeyInput').value = apiKey;
 
-    // Voeg wat dummy data toe als er nog geen data is
-    if (workouts.length === 0) {
-        workouts = [
-            { exercise: 'Push-ups', sets: 4, reps: 15, weight: 0, day: 'Maandag' },
-            { exercise: 'Squats', sets: 5, reps: 10, weight: 40, day: 'Dinsdag' },
-            { exercise: 'Plank', sets: 3, reps: 60, weight: 0, day: 'Woensdag' },
-            { exercise: 'Bicep Curl', sets: 4, reps: 12, weight: 12, day: 'Donderdag' },
-            { exercise: 'Deadlift', sets: 5, reps: 5, weight: 80, day: 'Vrijdag' },
-            { exercise: 'Bench Press', sets: 5, reps: 8, weight: 60, day: 'Zaterdag' },
-            { exercise: 'Burpees', sets: 3, reps: 20, weight: 0, day: 'Zondag' }
-        ];
-        localStorage.setItem('workouts_v2', JSON.stringify(workouts));
+  function saveApiKey() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('kanban_api_key', apiKey);
+    showToast('API key opgeslagen ✓');
+  }
+
+  // ── Label config ────────────────────────────────────────────────────────────
+  const LABELS = {
+    recruiter: { name: 'Recruiter Agent', emoji: '🤖', cls: 'label-recruiter', hasAgent: true },
+    developer: { name: 'Developer Agent', emoji: '💻', cls: 'label-developer', hasAgent: false },
+    designer:  { name: 'Designer Agent',  emoji: '🎨', cls: 'label-designer',  hasAgent: false },
+    support:   { name: 'Support Agent',   emoji: '🎧', cls: 'label-support',   hasAgent: false },
+  };
+
+  // Recruiter agent system prompt
+  const RECRUITER_SYSTEM = `Je bent een professionele recruitment agent. Je analyseert taakomschrijvingen en stelt een concreet recruitmentplan op.
+Geef altijd een gestructureerde, beknopte respons met:
+1. Functieanalyse
+2. Ideaal kandidaatprofiel
+3. Sourcing strategie
+4. Tijdlijn schatting
+
+Wees direct en praktisch.`;
+
+  // ── Task management ─────────────────────────────────────────────────────────
+  function save() {
+    localStorage.setItem('kanban_tasks', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const title = document.getElementById('newTitle').value.trim();
+    if (!title) { showToast('Vul een taaknaam in.'); return; }
+
+    const task = {
+      id: Date.now(),
+      title,
+      desc: document.getElementById('newDesc').value.trim(),
+      label: document.getElementById('newLabel').value,
+      status: 'open',
+      agentOutput: null,
+    };
+
+    tasks.push(task);
+    save();
+
+    document.getElementById('newTitle').value = '';
+    document.getElementById('newDesc').value = '';
+
+    render();
+    showToast('Taak aangemaakt ✓');
+  }
+
+  function moveTask(id, newStatus) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    task.status = newStatus;
+    save();
+    render();
+
+    // Trigger agent if moved to working and has an active agent
+    if (newStatus === 'working' && LABELS[task.label].hasAgent) {
+      triggerAgent(id);
+    }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  // ── Agent call (Recruiter via Claude API) ────────────────────────────────────
+  async function triggerAgent(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const card = document.querySelector(`[data-id="${taskId}"]`);
+    if (!card) return;
+
+    card.classList.add('processing');
+    const statusLine = card.querySelector('.status-line');
+    const outputEl = card.querySelector('.agent-output');
+    statusLine.classList.add('visible');
+    statusLine.innerHTML = '<span class="spinner"></span> Recruiter agent is bezig...';
+
+    if (!apiKey) {
+      // Simulate without real API
+      await simulateAgent(task, card, statusLine, outputEl);
+      return;
     }
 
-    function renderWorkouts() {
-        workoutList.innerHTML = '';
-        const days = ["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"];
-        days.forEach(day => {
-            const dayWorkouts = workouts.filter(w => w.day === day);
-            if (dayWorkouts.length > 0) {
-                const section = document.createElement('div');
-                section.className = 'day-section';
-                section.innerHTML = `<h2 class="day-title">${day}</h2>`;
-                dayWorkouts.forEach((workout, index) => {
-                    const card = document.createElement('div');
-                    card.className = 'workout-card';
-                    card.innerHTML = `
-                        <div class="workout-info">
-                            <p class="workout-title">${workout.exercise}</p>
-                            <p class="workout-meta">${workout.sets} sets x ${workout.reps} reps ${workout.weight ? '- ' + workout.weight + 'kg' : ''}</p>
-                        </div>
-                        <button class="delete-btn" onclick="deleteWorkout(${workouts.indexOf(workout)})">&times;</button>
-                    `;
-                    section.appendChild(card);
-                });
-                workoutList.appendChild(section);
-            }
-        });
-        updateStats();
+    try {
+      const userPrompt = `Taak: ${task.title}\n${task.desc ? 'Omschrijving: ' + task.desc : ''}`;
+
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 600,
+          system: RECRUITER_SYSTEM,
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || response.statusText);
+      }
+
+      const data = await response.json();
+      const result = data.content[0].text;
+
+      task.agentOutput = result;
+      task.status = 'finished';
+      save();
+
+      card.classList.remove('processing');
+      statusLine.classList.remove('visible');
+      outputEl.textContent = result;
+      outputEl.classList.add('visible');
+
+      // Move to finished after short delay to show output
+      setTimeout(() => render(), 2500);
+
+    } catch (err) {
+      statusLine.innerHTML = `❌ Fout: ${err.message}`;
+      card.classList.remove('processing');
+      console.error(err);
+    }
+  }
+
+  async function simulateAgent(task, card, statusLine, outputEl) {
+    // Simulate agent processing with a fake result
+    await delay(2500);
+    const simResult = `[SIMULATIE - voeg API key toe voor echte agent]\n\n` +
+      `📋 Functieanalyse\nTaak: "${task.title}" vereist een gerichte recruitment aanpak.\n\n` +
+      `👤 Ideaal kandidaatprofiel\n- Relevante ervaring in het vakgebied\n- Sterke communicatieve vaardigheden\n- Proactieve werkhouding\n\n` +
+      `🎯 Sourcing strategie\n- LinkedIn Recruiter campagne\n- Jobboards: Indeed, Werkzoeken.nl\n- Eigen netwerk activeren\n\n` +
+      `⏱️ Tijdlijn\nWeek 1-2: Sourcing & screening\nWeek 3: Interviews\nWeek 4: Aanbod`;
+
+    task.agentOutput = simResult;
+    task.status = 'finished';
+    save();
+
+    card.classList.remove('processing');
+    statusLine.classList.remove('visible');
+    outputEl.textContent = simResult;
+    outputEl.classList.add('visible');
+
+    setTimeout(() => render(), 2500);
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ── Render ──────────────────────────────────────────────────────────────────
+  function render() {
+    const cols = { open: [], working: [], finished: [] };
+    tasks.forEach(t => cols[t.status]?.push(t));
+
+    document.getElementById('count-open').textContent = cols.open.length;
+    document.getElementById('count-working').textContent = cols.working.length;
+    document.getElementById('count-finished').textContent = cols.finished.length;
+
+    renderColumn('col-open',     cols.open,     'open');
+    renderColumn('col-working',  cols.working,  'working');
+    renderColumn('col-finished', cols.finished, 'finished');
+  }
+
+  function renderColumn(colId, colTasks, status) {
+    const el = document.getElementById(colId);
+    el.innerHTML = '';
+    colTasks.forEach(task => el.appendChild(buildCard(task, status)));
+  }
+
+  function buildCard(task, status) {
+    const label = LABELS[task.label] || LABELS.recruiter;
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.dataset.id = task.id;
+
+    // Restore processing state if page reloaded mid-work
+    if (status === 'working' && label.hasAgent) {
+      card.classList.add('processing');
     }
 
-    function deleteWorkout(index) {
-        workouts.splice(index, 1);
-        localStorage.setItem('workouts_v2', JSON.stringify(workouts));
-        renderWorkouts();
-    }
+    const moveButtons = {
+      open:     `<button class="btn-move" onclick="moveTask(${task.id},'working')">→ Working</button>`,
+      working:  `<button class="btn-move" onclick="moveTask(${task.id},'open')">← Open</button>
+                 <button class="btn-move" onclick="moveTask(${task.id},'finished')">→ Finished</button>`,
+      finished: `<button class="btn-move" onclick="moveTask(${task.id},'open')">↺ Heropenen</button>`,
+    };
 
-    function updateStats() {
-        let totalSets = 0;
-        let totalReps = 0;
-        let totalVolume = 0;
-        workouts.forEach(w => {
-            totalSets += parseInt(w.sets);
-            totalReps += parseInt(w.reps) * parseInt(w.sets);
-            totalVolume += parseInt(w.sets) * parseInt(w.reps) * (parseInt(w.weight) || 0);
-        });
-        statTotal.textContent = `Totale sets/reps: ${totalSets} sets, ${totalReps} reps`;
-        statVolume.textContent = `Totaal volume (kg): ${totalVolume}`;
-    }
+    card.innerHTML = `
+      <div class="task-title">${escHtml(task.title)}</div>
+      ${task.desc ? `<div class="task-desc">${escHtml(task.desc)}</div>` : ''}
+      <span class="task-label ${label.cls}">${label.emoji} ${label.name}</span>
+      <div class="status-line ${status === 'working' && label.hasAgent && !task.agentOutput ? 'visible' : ''}">
+        ${status === 'working' && label.hasAgent && !task.agentOutput ? '<span class="spinner"></span> Agent is bezig...' : ''}
+      </div>
+      <div class="agent-output ${task.agentOutput ? 'visible' : ''}">${task.agentOutput ? escHtml(task.agentOutput) : ''}</div>
+      <div class="task-actions">
+        ${moveButtons[status] || ''}
+        <button class="btn-delete" onclick="deleteTask(${task.id})">✕</button>
+      </div>
+    `;
 
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-        const exercise = document.getElementById('exercise').value.trim();
-        const sets = parseInt(document.getElementById('sets').value);
-        const reps = parseInt(document.getElementById('reps').value);
-        const weight = parseInt(document.getElementById('weight').value) || 0;
-        const day = document.getElementById('day').value;
+    return card;
+  }
 
-        workouts.push({ exercise, sets, reps, weight, day });
-        localStorage.setItem('workouts_v2', JSON.stringify(workouts));
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
 
-        form.reset();
-        renderWorkouts();
-    });
+  // ── Toast ───────────────────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
 
-    renderWorkouts();
+  // ── Init ────────────────────────────────────────────────────────────────────
+  render();
 </script>
 </body>
 </html>
-```
