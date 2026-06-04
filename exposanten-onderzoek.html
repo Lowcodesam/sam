@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Exposanten Scraping Onderzoek — 173 Beurzen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  header{background:linear-gradient(90deg,#6366f1,#8b5cf6);padding:1.5rem 2rem;box-shadow:0 4px 20px rgba(99,102,241,.4)}
+  header h1{font-size:1.4rem;font-weight:700}
+  header p{font-size:.85rem;opacity:.8;margin-top:.3rem}
+  .stats{display:flex;gap:1rem;padding:1.5rem 2rem;flex-wrap:wrap;background:#1e293b;border-bottom:1px solid #334155}
+  .stat{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:.8rem 1.2rem;text-align:center;min-width:130px}
+  .stat-num{font-size:1.8rem;font-weight:700}
+  .stat-label{font-size:.72rem;color:#94a3b8;margin-top:.2rem;text-transform:uppercase;letter-spacing:.5px}
+  .c-html{color:#10b981}.c-xml{color:#06b6d4}.c-js{color:#f59e0b}.c-login{color:#ef4444}.c-pdf{color:#a78bfa}.c-nf{color:#64748b}
+
+  .controls{padding:1rem 2rem;display:flex;gap:.8rem;flex-wrap:wrap;background:#1e293b;border-bottom:1px solid #334155}
+  .controls input{background:#0f172a;border:1px solid #334155;border-radius:6px;color:#e2e8f0;padding:.5rem .8rem;font-size:.85rem;outline:none;width:280px}
+  .controls input:focus{border-color:#6366f1}
+  .filter-btn{background:#1e293b;border:1px solid #334155;border-radius:6px;color:#94a3b8;padding:.45rem .8rem;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .2s}
+  .filter-btn.active,.filter-btn:hover{border-color:#6366f1;color:#a5b4fc;background:#0f172a}
+
+  .table-wrap{padding:1.5rem 2rem;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th{background:#1e293b;padding:.7rem .9rem;text-align:left;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;border-bottom:2px solid #334155;white-space:nowrap;position:sticky;top:0;z-index:1}
+  td{padding:.65rem .9rem;border-bottom:1px solid #1e293b;vertical-align:top}
+  tr:hover td{background:#1e293b}
+  .badge{display:inline-block;border-radius:20px;padding:.18rem .55rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  .badge-HTML_SCRAPING{background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.3)}
+  .badge-XML_FEED{background:rgba(6,182,212,.15);color:#06b6d4;border:1px solid rgba(6,182,212,.3)}
+  .badge-JS_RENDERED{background:rgba(245,158,11,.15);color:#f59e0b;border:1px solid rgba(245,158,11,.3)}
+  .badge-LOGIN_REQUIRED{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+  .badge-PDF_ONLY{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.3)}
+  .badge-NOT_FOUND{background:rgba(100,116,139,.15);color:#64748b;border:1px solid rgba(100,116,139,.3)}
+
+  .country{display:inline-block;width:28px;height:18px;border-radius:3px;font-size:.65rem;font-weight:700;line-height:18px;text-align:center;margin-right:.3rem}
+  .nl{background:#ae1c28;color:#fff}
+  .be{background:#fdda24;color:#000}
+  .de{background:#000;color:#fd0}
+
+  a.url-link{color:#818cf8;text-decoration:none;font-size:.75rem}
+  a.url-link:hover{text-decoration:underline}
+  .note{font-size:.72rem;color:#64748b;margin-top:.25rem}
+  .hidden{display:none}
+
+  .platform-tag{display:inline-block;font-size:.65rem;color:#475569;background:#1e293b;border:1px solid #334155;border-radius:4px;padding:.1rem .4rem;margin-top:.25rem}
+
+  .legend{background:#1e293b;border-radius:8px;padding:1rem 1.5rem;margin:0 2rem 1.5rem;border:1px solid #334155}
+  .legend h3{font-size:.85rem;font-weight:600;margin-bottom:.7rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.5rem}
+  .legend-item{display:flex;align-items:flex-start;gap:.6rem;font-size:.78rem}
+  .legend-item .badge{flex-shrink:0;margin-top:.1rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exposanten Scraping Onderzoek</h1>
+  <p>173 vakbeurzen geanalyseerd — exposantenpagina's gevonden en gecategoriseerd per scraping methode</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num c-html" id="cnt-html">0</div><div class="stat-label">HTML Scraping</div></div>
+  <div class="stat"><div class="stat-num c-xml" id="cnt-xml">0</div><div class="stat-label">XML / API Feed</div></div>
+  <div class="stat"><div class="stat-num c-js" id="cnt-js">0</div><div class="stat-label">JS Rendered</div></div>
+  <div class="stat"><div class="stat-num c-login" id="cnt-login">0</div><div class="stat-label">Login Vereist</div></div>
+  <div class="stat"><div class="stat-num c-pdf" id="cnt-pdf">0</div><div class="stat-label">PDF Only</div></div>
+  <div class="stat"><div class="stat-num c-nf" id="cnt-nf">0</div><div class="stat-label">Niet Gevonden</div></div>
+  <div class="stat"><div class="stat-num" style="color:#e2e8f0" id="cnt-total">0</div><div class="stat-label">Totaal</div></div>
+</div>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Zoek op beursnaam, platform, notitie..."/>
+  <button class="filter-btn active" onclick="filter('ALL',this)">Alles</button>
+  <button class="filter-btn" onclick="filter('HTML_SCRAPING',this)">HTML Scraping</button>
+  <button class="filter-btn" onclick="filter('XML_FEED',this)">XML / API</button>
+  <button class="filter-btn" onclick="filter('JS_RENDERED',this)">JS Rendered</button>
+  <button class="filter-btn" onclick="filter('LOGIN_REQUIRED',this)">Login Vereist</button>
+  <button class="filter-btn" onclick="filter('PDF_ONLY',this)">PDF Only</button>
+  <button class="filter-btn" onclick="filter('NOT_FOUND',this)">Niet Gevonden</button>
+</div>
+
+<div class="legend">
+  <h3>Legenda scraping methoden</h3>
+  <div class="legend-grid">
+    <div class="legend-item"><span class="badge badge-HTML_SCRAPING">HTML</span><span>Statische HTML-lijst, direct scrapable met requests/BeautifulSoup — geen browser nodig</span></div>
+    <div class="legend-item"><span class="badge badge-XML_FEED">XML/API</span><span>Gestructureerde JSON-API of XML feed beschikbaar — meest efficiënte methode</span></div>
+    <div class="legend-item"><span class="badge badge-JS_RENDERED">JS</span><span>Vereist JavaScript-rendering — gebruik Playwright of Puppeteer, of onderschep onderliggende API-calls</span></div>
+    <div class="legend-item"><span class="badge badge-LOGIN_REQUIRED">Login</span><span>Exposantenlijst alleen toegankelijk na registratie of login</span></div>
+    <div class="legend-item"><span class="badge badge-PDF_ONLY">PDF</span><span>Alleen beschikbaar als downloadbaar PDF/Excel document</span></div>
+    <div class="legend-item"><span class="badge badge-NOT_FOUND">Niet gevonden</span><span>Geen publieke exposantenlijst gevonden, of website niet actief</span></div>
+  </div>
+</div>
+
+<div class="table-wrap">
+<table id="mainTable">
+<thead>
+<tr>
+  <th>#</th>
+  <th>Land</th>
+  <th>Beursnaam</th>
+  <th>Platform</th>
+  <th>Methode</th>
+  <th>URL Exposantenpagina</th>
+  <th>Toelichting</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+</tbody>
+</table>
+</div>
+
+<script>
+const FAIRS = [
+  // ── BATCH 1 — NL A-lijst 1-19 ──────────────────────────────────────────────
+  {id:1,  land:"NL", naam:"GreenTech Amsterdam",    platform:"RAI Amsterdam",           methode:"JS_RENDERED",    url:"https://www.greentech.nl/amsterdam/exhibitors",                                                  note:"RAI-platform SPA; zoek- en filterfunctie dynamisch geladen"},
+  {id:2,  land:"NL", naam:"Intertraffic Amsterdam", platform:"RAI Amsterdam",           methode:"JS_RENDERED",    url:"https://www.intertraffic.com/amsterdam/exhibitors",                                              note:"RAI SPA; floorplan 2026 beschikbaar, dynamisch geladen"},
+  {id:3,  land:"NL", naam:"IBC",                    platform:"Map Your Show",           methode:"XML_FEED",       url:"https://ibc2025.mapyourshow.com/8_0/explore/exhibitor-gallery.cfm",                              note:"REST API beschikbaar via api.mapyourshow.com/mysRest/v2/ — meest scraper-vriendelijk"},
+  {id:4,  land:"NL", naam:"BouwBeurs",              platform:"Jaarbeurs",               methode:"JS_RENDERED",    url:"https://www.bouwbeurs.nl/bezoeken/exposantenlijst",                                               note:"Jaarbeurs-platform; live bijgewerkte lijst via JavaScript"},
+  {id:5,  land:"NL", naam:"TechniShow",             platform:"Jaarbeurs",               methode:"JS_RENDERED",    url:"https://event.technishow.nl/bezoeken/exposantenlijst-2026",                                       note:"Jaarbeurs event-subdomain; dynamisch geladen"},
+  {id:6,  land:"NL", naam:"ESEF Maakindustrie",     platform:"Jaarbeurs",               methode:"JS_RENDERED",    url:"https://event.maakindustrie.nl/bezoeken/exposantenlijst-2",                                       note:"Co-locatie met TechniShow; zelfde Jaarbeurs platform"},
+  {id:7,  land:"NL", naam:"WoTS",                   platform:"FHI (eigen CMS)",         methode:"HTML_SCRAPING",  url:"https://fhi.nl/en/wots/exposanten/",                                                             note:"FHI WordPress; statische pagina's per exposant, inclusief plattegrond"},
+  {id:8,  land:"NL", naam:"Zorg & ict",             platform:"Jaarbeurs",               methode:"JS_RENDERED",    url:"https://www.zorg-en-ict.nl/bezoeken/exposantenlijst",                                            note:"235+ exposanten uit vier co-gelokaliseerde beurzen; dynamisch geladen"},
+  {id:9,  land:"NL", naam:"VIV Europe",             platform:"Eigen WordPress",          methode:"JS_RENDERED",    url:"https://www.viveurope.nl/visit/exhibitor-list/",                                                 note:"472 exposanten 2026; sector/regio filter vereist JS"},
+  {id:10, land:"NL", naam:"Vakbeurs Energie",        platform:"Eigen CMS",               methode:"HTML_SCRAPING",  url:"https://www.vakbeursenergie.nl/nl/exposantenlijst/",                                             note:"Statische HTML-profielpagina's; gepubliceerd 8 weken voor beurs"},
+  {id:11, land:"NL", naam:"Maritime Industry",       platform:"Easyfairs",               methode:"JS_RENDERED",    url:"https://www.maritime-industry.nl/exhibitors/",                                                   note:"Easyfairs-platform; interactieve plattegrond + zoekbare directory"},
+  {id:12, land:"NL", naam:"Empack Nederland",        platform:"Easyfairs / WordPress",   methode:"HTML_SCRAPING",  url:"https://www.empack.nl/exhibitor/page/2/",                                                        note:"URL-paginering /exhibitor/page/N/ — eenvoudig scrapable"},
+  {id:13, land:"NL", naam:"Logistics & Automation NL",platform:"n.v.t.",               methode:"NOT_FOUND",      url:"",                                                                                               note:"logisticsautomation.nl bestaat niet; vermoedelijk = Logistica Next (loginext.nl)"},
+  {id:14, land:"NL", naam:"ICT & Logistiek",         platform:"LogiNext",               methode:"JS_RENDERED",    url:"https://www.ict-en-logistiek.nl/exposeren/deelnemerslijst-2025",                                 note:"LogiNext-platform; 300+ exposanten dynamisch geladen"},
+  {id:15, land:"NL", naam:"Data Expo",               platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.data-expo.nl/en/visitors/exhibitor-list",                                            note:"Statische sub-URL's per exposant (/exhibitor-list/bedrijfsnaam)"},
+  {id:16, land:"NL", naam:"Cybersec Netherlands",    platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.cybersec-netherlands.com/visit/exhibitor-list",                                      note:"Let op: .com domein (niet .nl); publiek toegankelijk"},
+  {id:17, land:"NL", naam:"Kunststoffenbeurs",       platform:"Mikrocentrum / Expodoc", methode:"JS_RENDERED",    url:"https://kunststoffenbeurs.nl/nl/plattegrond/exposantenlijst/",                                   note:"Expodoc interactief floorplan; dynamisch geladen data"},
+  {id:18, land:"NL", naam:"Precisiebeurs",           platform:"Mikrocentrum / Expodoc", methode:"JS_RENDERED",    url:"https://precisiebeurs.nl/nl/plattegrond/exposantenlijst/",                                       note:"Zelfde Mikrocentrum/Expodoc platform als Kunststoffenbeurs"},
+  {id:19, land:"NL", naam:"Food Technology",         platform:"Mikrocentrum WordPress", methode:"HTML_SCRAPING",  url:"https://food-tech-event.nl/nl/exposantenlijst/",                                                 note:"Domein = food-tech-event.nl (niet food-technology.nl); 120+ bedrijven statisch"},
+
+  // ── BATCH 2 — NL A-lijst 20-35 + extra ─────────────────────────────────────
+  {id:20, land:"NL", naam:"Aquatech Amsterdam",         platform:"RAI Amsterdam",         methode:"JS_RENDERED",    url:"https://www.aquatechtrade.com/amsterdam/exhibitors",                                           note:"RAI SPA; individuele subpagina's per bedrijf, overzicht dynamisch"},
+  {id:21, land:"NL", naam:"NOT (Onderwijstentoonstelling)", platform:"Eigen CMS",         methode:"JS_RENDERED",    url:"https://www.not-online.nl/bezoeken/exposantenlijst",                                           note:"Dynamisch weergegeven; geen login vereist"},
+  {id:22, land:"NL", naam:"VSK",                        platform:"Jaarbeurs (eigen)",     methode:"HTML_SCRAPING",  url:"https://www.vsk.nl/bezoeken/exposanten-2024",                                                  note:"Statische A-Z lijst, pagineerbaar zonder login"},
+  {id:23, land:"NL", naam:"HortiContact",               platform:"Easyfairs",             methode:"JS_RENDERED",    url:"https://www.horticontact.nl/en/exhibitors/",                                                   note:"Easyfairs-platform; dynamisch + Easyfairs-app"},
+  {id:24, land:"NL", naam:"RMV Gorinchem",              platform:"Easyfairs",             methode:"JS_RENDERED",    url:"https://www.rmv-nederland.nl/",                                                                note:"Easyfairs; per locatie gefilterd, JS vereist"},
+  {id:25, land:"NL", naam:"Dutch Pork & Poultry Expo",  platform:"Eigen CMS",            methode:"HTML_SCRAPING",  url:"https://www.porkpoultryexpo.nl/en/participants/",                                              note:"Statische deelnemerslijst; individuele bedrijfspagina's direct bereikbaar"},
+  {id:26, land:"NL", naam:"GroenTechniek Holland",      platform:"Fedecom Fairs",         methode:"HTML_SCRAPING",  url:"https://fedecomfairs.nl/groentechniekholland/merken-2024/",                                    note:"Statische alfabetische HTML op fedecomfairs.nl, per editie"},
+  {id:27, land:"NL", naam:"World Hydrogen Summit",      platform:"Eigen congresplatform", methode:"JS_RENDERED",    url:"https://www.world-hydrogen-summit.com/exhibitor-list/",                                        note:"Zoek- en filterfunctionaliteit dynamisch geladen"},
+  {id:28, land:"NL", naam:"Breakbulk Europe",           platform:"Breakbulk Events",      methode:"JS_RENDERED",    url:"https://europe.breakbulk.com/exhibitors",                                                     note:"Paginatie en filters vereisen JavaScript"},
+  {id:29, land:"NL", naam:"Europort",                   platform:"Rotterdam Ahoy",        methode:"JS_RENDERED",    url:"https://www.europort.nl/exhibitor/exhibitor-list",                                             note:"Interactief floorplan + alfabetische lijst; beide JS_RENDERED"},
+  {id:30, land:"NL", naam:"Sustainable Industry Week",  platform:"n.v.t.",               methode:"NOT_FOUND",      url:"",                                                                                             note:".nl domein niet actief; .com is Duits/internationaal event (Koelnmesse)"},
+  {id:31, land:"NL", naam:"VTU Uitvaart Vakbeurs",      platform:"Easyfairs",            methode:"NOT_FOUND",      url:"",                                                                                             note:"2026-editie; nog geen exposantenlijst gepubliceerd; aanmelding exclusief voor VTU-leden"},
+  {id:32, land:"NL", naam:"Vakbeurs Recycling",          platform:"Easyfairs",            methode:"JS_RENDERED",    url:"https://www.recyclingvakbeurs.nl/en/participants/",                                            note:"Easyfairs-platform met standnummers en filters"},
+  {id:33, land:"NL", naam:"Webwinkelvakdagen",           platform:"Eigen CMS",            methode:"HTML_SCRAPING",  url:"https://www.webwinkelvakdagen.nl/en/visitors/exhibitor-list",                                  note:"Individuele subpagina's per exposant statisch geïndexeerd"},
+  {id:34, land:"NL", naam:"EuroTier",                   platform:"DLG",                  methode:"JS_RENDERED",    url:"https://www.eurotier.com/en/exhibitor-directory",                                              note:"DLG website + digital.eurotier.com SPA; beide JS_RENDERED"},
+  {id:35, land:"NL", naam:"Victam International",        platform:"Eigen platform",        methode:"JS_RENDERED",    url:"https://victaminternational.com/what-to-expect/exhibitors",                                   note:"Data dynamisch geladen; individuele profielpagina's vindbaar"},
+  {id:36, land:"NL", naam:"Onderwijsbeurs Zuid",         platform:"Eigen CMS",            methode:"HTML_SCRAPING",  url:"https://www.onderwijsbeurszuid.nl/deelnemerslijst",                                            note:"Statische pagina met MBO/HBO/WO-instellingen; ook als PDF"},
+  {id:37, land:"NL", naam:"Onderwijsbeurs Midden",       platform:"Eigen CMS",            methode:"HTML_SCRAPING",  url:"https://www.studiekeuzebeurs.nl/deelnemerslijst",                                              note:"Zelfde organisatie als Zuid/Noordoost; statische HTML"},
+  {id:38, land:"NL", naam:"Onderwijsbeurs Noordoost",    platform:"Eigen CMS",            methode:"HTML_SCRAPING",  url:"https://www.onderwijsbeurs.nl/deelnemerslijst",                                                note:"Statische pagina; zelfde platform als andere onderwijsbeurzen"},
+  {id:39, land:"NL", naam:"Vakbeurs Ruimte, Licht & Techniek", platform:"Expo Houten",   methode:"JS_RENDERED",    url:"https://vrlent.nl/bezoeker/exposanten",                                                        note:"Interactieve plattegrond; individuele pagina's indexeerbaar, overzicht via JS"},
+
+  // ── BATCH 3 — NL extra + B-lijst ────────────────────────────────────────────
+  {id:40, land:"BE", naam:"Connect-IT",               platform:"Wix / eigen CMS",        methode:"NOT_FOUND",      url:"",                                                                                             note:"Geen aparte exposantenlijst; partners alleen via nieuwsberichten op v-ict-or.be"},
+  {id:41, land:"NL", naam:"Aqua Nederland",           platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.aquanederland.nl/en/exhibitors/",                                                   note:"Easyfairs-platform; filterbaar/pagineerbaar, JS vereist"},
+  {id:42, land:"NL", naam:"De Groene Sector Vakbeurs",platform:"WordPress + filters",    methode:"JS_RENDERED",    url:"https://www.groenesector.nl/exhibitors/",                                                       note:"WordPress-site; dynamisch geladen met filters"},
+  {id:43, land:"NL", naam:"Green Heating Solutions",  platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.greenheatingsolutions.nl/exposantenlijst/",                                         note:"Statische .html-URL's per bedrijf, klassieke multi-page structuur"},
+  {id:44, land:"NL", naam:"Logistica Next",           platform:"Easyfairs / LogiNext",   methode:"JS_RENDERED",    url:"https://www.logistica-next.nl/bezoekers/exposantenlijst/",                                      note:"Easyfairs-technologie; dynamisch geladen"},
+  {id:45, land:"NL", naam:"PROVADA",                  platform:"Eigen SPA",              methode:"JS_RENDERED",    url:"https://www.provada.nl/bezoekers/standhouders",                                                 note:"SPA-achtige standhouderlijst met zoek/sorteerfilters"},
+  {id:46, land:"NL", naam:"Horecava",                 platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.horecava.nl/en/exhibitors",                                                         note:"Easyfairs Exhibitor Portal; live bijgewerkt"},
+  {id:47, land:"NL", naam:"PLMA World of Private Label",platform:"Show Navigator",       methode:"LOGIN_REQUIRED", url:"",                                                                                             note:"Volledig via Show Navigator na bezoekersregistratie; 30 dagen voor beurs"},
+  {id:48, land:"NL", naam:"ISE (Integrated Systems Europe)",platform:"Eigen SPA",        methode:"JS_RENDERED",    url:"https://www.iseurope.org/exhibitors",                                                          note:"Pagina laadt 'Loading...' — duidelijke SPA-implementatie"},
+  {id:49, land:"NL", naam:"Zero Emission / Ecomobiel",platform:"54events",               methode:"JS_RENDERED",    url:"https://www.ecomobiel.nl/nl/exposantenlijst/",                                                  note:"54events-platform; lijst beschikbaar 8 weken voor event"},
+  {id:50, land:"NL", naam:"Industrial Heat & Power",  platform:"54events",               methode:"JS_RENDERED",    url:"https://www.industrialheatandpower.nl/nl/deelnemers-exposantenlijst/",                          note:"Zelfde 54events platform als Ecomobiel"},
+  {id:51, land:"NL", naam:"Pumps & Valves Rotterdam", platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.pumpsvalves.nl/en/exhibitor/",                                                      note:"Easyfairs; My Easyfairs profielen"},
+  {id:52, land:"NL", naam:"Solids Rotterdam",         platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.solidsrotterdam.nl/exhibitors/",                                                    note:"Onderdeel Rotterdam Processing Week; zelfde Easyfairs platform"},
+  {id:53, land:"NL", naam:"Packaging Innovations NL", platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.packaging-innovations.nl/deelnemers/",                                              note:"Easyfairs; deelnemers per subpagina, overzicht dynamisch gefilterd"},
+  {id:54, land:"NL", naam:"Interclean Amsterdam",     platform:"Eigen platform",          methode:"JS_RENDERED",    url:"https://www.intercleanshow.com/amsterdam/exhibitor-list",                                       note:"Niet Easyfairs; standnummers dynamisch geladen, diep doorzoekbaar"},
+  {id:55, land:"NL", naam:"Huishoudbeurs",            platform:"RAI Amsterdam",           methode:"JS_RENDERED",    url:"https://www.huishoudbeurs.nl/deelnemers",                                                      note:"Filter- en letterfilter dynamisch (filterId, page, search params in URL)"},
+  {id:56, land:"NL", naam:"Gevel (Future Facade)",    platform:"Jaarbeurs",              methode:"HTML_SCRAPING",  url:"https://www.gevel-online.nl/exposantenlijst/",                                                  note:"Statische HTML-lijst vorige editie (2022); volgende editie 2027"},
+  {id:57, land:"NL", naam:"Renovatie & Transformatie",platform:"54events",               methode:"JS_RENDERED",    url:"https://www.renovatiebeurs.nl/nl/exposantenlijst/",                                              note:"54events-platform; exposanten en partners dynamisch geladen"},
+  {id:58, land:"NL", naam:"Facilitair & Gebouwbeheer",platform:"Eigen platform",         methode:"JS_RENDERED",    url:"https://en.vakbeursfacilitair.nl/voorbeschouwen/deelnemerslijst/",                              note:"Alfabetisch en per thema; dynamisch geladen met profielkoppelingen"},
+  {id:59, land:"NL", naam:"Nationale Sport Vakbeurs", platform:"WordPress",              methode:"HTML_SCRAPING",  url:"https://nationalesportvakbeurs.nl/beursplattegrond/",                                            note:"WordPress; bedrijfsnamen met standnummers als statische HTML"},
+
+  // ── BATCH 4 — NL B/C-lijst ──────────────────────────────────────────────────
+  {id:60, land:"NL", naam:"Festivak",                 platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.festivak.nl/en/exhibitors",                                                         note:"Easyfairs CMS; individuele bedrijfsprofielen per URL-slug"},
+  {id:61, land:"NL", naam:"Recreatie Vakbeurs",       platform:"Easyfairs / WordPress",  methode:"JS_RENDERED",    url:"https://www.recreatie-vakbeurs.nl/exhibitor/",                                                  note:"288+ exposanten; per categorie gefilterd via AJAX"},
+  {id:62, land:"NL", naam:"AgroTechniek Holland",     platform:"Fedecom Fairs",          methode:"JS_RENDERED",    url:"https://fedecomfairs.nl/agrotechniekholland/exposanten/",                                       note:"Exposantenlijst op fedecomfairs.nl (niet agrotechniekholland.nl)"},
+  {id:63, land:"NL", naam:"InfraTech",                platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.infratech.nl/exposanten/exposantenlijst-2019",                                      note:"Statische HTML-pagina (meest recent = 2019); 2027-lijst nog niet beschikbaar"},
+  {id:64, land:"NL", naam:"Offshore Energy Exhibition",platform:"Navingo",               methode:"JS_RENDERED",    url:"https://oeec.biz/exhibitors/exhibitor-list/",                                                   note:"Navingo-platform; individuele exposantenpagina's per slug"},
+  {id:65, land:"NL", naam:"Schoonmaak Vakdagen",      platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.schoonmaakvakdagen.nl/beursspecial/",                                               note:"Exposantenoverzicht via Beursspecial-pagina; redactioneel/statisch"},
+  {id:66, land:"BE", naam:"Transport & Logistics Antwerp",platform:"Easyfairs",          methode:"JS_RENDERED",    url:"https://www.transport-logistics.be/en/exhibitors/",                                             note:"Easyfairs CMS; profielpagina's dynamisch geladen"},
+  {id:67, land:"BE", naam:"Empack Belgium",           platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.empack.be/en/exhibitors/",                                                          note:"Easyfairs; 160+ exposanten"},
+  {id:68, land:"BE", naam:"Packaging Innovations Belgium",platform:"Easyfairs",          methode:"JS_RENDERED",    url:"https://www.empack.be/nl/packaging-innovations-exposanten/",                                    note:"Samengevoegd met Empack BE; zelfde Easyfairs platform"},
+  {id:69, land:"NL", naam:"METSTRADE",                platform:"RAI Amsterdam",          methode:"JS_RENDERED",    url:"https://www.metstrade.com/exhibitors",                                                          note:"RAI/eigen platform; 1.700+ exposanten, gefilterd op letter/categorie"},
+  {id:70, land:"NL", naam:"Money20/20 Europe",        platform:"Money20/20 Connect",     methode:"JS_RENDERED",    url:"https://europe.money2020.com/attend/who-attends/attending-companies",                           note:"Basislijst zichtbaar; volledig matchmaking vereist geregistreerde pass"},
+  {id:71, land:"NL", naam:"Amsterdam Drone Week",     platform:"RAI Amsterdam",          methode:"JS_RENDERED",    url:"https://www.intertraffic.com/amsterdam/exhibitors",                                             note:"Volledig geïntegreerd in Intertraffic Amsterdam; geen eigen lijst op adwworld.com"},
+  {id:72, land:"NL", naam:"Transport Compleet",       platform:"Eigen CMS (per editie)", methode:"HTML_SCRAPING",  url:"https://www.transportcompleet-gorinchem.nl/en/participants/",                                   note:"Aparte website per editie; statische HTML deelnemerslijst"},
+  {id:73, land:"NL", naam:"Workplace Xperience",      platform:"WordPress",              methode:"HTML_SCRAPING",  url:"https://www.workplacexperience.nl/deelnemers",                                                  note:"~70 partners; vermoedelijk statische WordPress-pagina"},
+  {id:74, land:"NL", naam:"Trendz",                   platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.trendzvakbeurzen.nl/exhibitors/",                                                   note:"Easyfairs; 264 exposanten (najaar), 79 (voorjaar)"},
+  {id:75, land:"NL", naam:"showUP",                   platform:"Eigen platform",         methode:"JS_RENDERED",    url:"https://www.showup.nl/merken",                                                                  note:"300+ merkprofielen met filter; plattegrond als PDF"},
+  {id:76, land:"NL", naam:"Indumation NL",            platform:"Kortrijk Xpo / eigen",   methode:"JS_RENDERED",    url:"https://www.indumation.be/en/visit/exhibitors-2026/",                                           note:"indumation.nl redirect naar .be (Kortrijk); individuele URL-pagina's"},
+  {id:77, land:"NL", naam:"FHI Electronics & Applications",platform:"FHI WordPress",    methode:"HTML_SCRAPING",  url:"https://fhi.nl/en/eabeurs/exposanten/",                                                         note:"Statische HTML met standnummers; historische lijsten per jaar beschikbaar"},
+  {id:78, land:"NL", naam:"LabNL",                    platform:"FHI WordPress",          methode:"HTML_SCRAPING",  url:"https://fhi.nl/labnl/exposanten",                                                               note:"Zelfde FHI CMS als E&A Beurs; statisch alfabetisch"},
+  {id:79, land:"NL", naam:"Rematec Amsterdam",        platform:"RAI Amsterdam",          methode:"JS_RENDERED",    url:"https://www.rematec.com/amsterdam/exhibitors",                                                  note:"240+ exposanten (2025); zoekfunctie dynamisch"},
+
+  // ── BATCH 5 — NL C-lijst + BE ───────────────────────────────────────────────
+  {id:80, land:"NL", naam:"Modefabriek",              platform:"Eigen platform",         methode:"LOGIN_REQUIRED", url:"https://www.modefabriek.nl/en/event/brand-list-plattegrond",                                    note:"Brand list + plattegrond achter account-login; professioneel account vereist"},
+  {id:81, land:"NL", naam:"Monument",                 platform:"54events",               methode:"JS_RENDERED",    url:"https://www.monumentenbeurs.nl/nl/exposantenlijst/",                                            note:"54events CMS; content via JavaScript geladen"},
+  {id:82, land:"NL", naam:"Building Holland",         platform:"WordPress",              methode:"JS_RENDERED",    url:"https://www.buildingholland.nl/en/exhibitor/",                                                  note:"WordPress; dynamisch geladen per categorie"},
+  {id:83, land:"NL", naam:"Second Home Beurs",        platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.secondhome.nl/beurs/utrecht/exposantenlijst/",                                      note:"Aparte lijsten per locatie (Utrecht/Maastricht/Den Bosch); statisch HTML"},
+  {id:84, land:"NL", naam:"Beurs Eigen Huis",         platform:"Eigen CMS",              methode:"JS_RENDERED",    url:"https://www.beurseigenhuis.nl/deelnemers",                                                      note:"Deelnemerskaarten wekelijks bijgewerkt; dynamisch via JS"},
+  {id:85, land:"NL", naam:"MaterialDistrict Utrecht", platform:"Eigen SPA",              methode:"JS_RENDERED",    url:"https://utrecht.materialdistrict.com/visit/floorplan-and-exhibitors/",                          note:"Interactieve kaart + exposanten; SPA-omgeving"},
+  {id:86, land:"NL", naam:"Design District",          platform:"WordPress",              methode:"HTML_SCRAPING",  url:"https://designdistrict.nl/voor-deelnemers/deelnemersoverzicht/",                                note:"Statische HTML-lijst met individuele profielpagina's op WordPress"},
+  {id:87, land:"NL", naam:"EventSummit",              platform:"WordPress",              methode:"HTML_SCRAPING",  url:"https://eventsummit.nl/exposantenlijst",                                                        note:"WordPress; statische lijst per jaar, historische edities beschikbaar"},
+  {id:88, land:"NL", naam:"Tuinbouw Relatiedagen",    platform:"n.v.t.",                methode:"NOT_FOUND",      url:"",                                                                                             note:"Website bestaat niet meer; beurs hernoemd naar HortiContact (horticontact.nl)"},
+  {id:89, land:"BE", naam:"DIY Pro & Garden",         platform:"Eigen CMS",              methode:"JS_RENDERED",    url:"https://www.diy-pro-garden.be/en/plan-your-visit/exhibitor-s-list-2026/",                      note:"Filter en paginatie per editie; dynamisch geladen"},
+  {id:90, land:"BE", naam:"Maintenance Antwerp",      platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.maintenance-expo.be/en/exhibitor/",                                                 note:"Easyfairs My Easyfairs-profielen; dynamisch"},
+  {id:91, land:"BE", naam:"Advanced Engineering Belgium",platform:"Eigen (ae-expo.be)",  methode:"JS_RENDERED",    url:"https://www.ae-expo.be/en/exhibitors/",                                                         note:"Let op: domein is ae-expo.be (niet advancedengineering.be); 106 exposanten"},
+  {id:92, land:"BE", naam:"Indumation.be",            platform:"Kortrijk Xpo / eigen",   methode:"JS_RENDERED",    url:"https://www.indumation.be/en/visit/exhibitors-2026/",                                           note:"Zoek- en filterfunctionaliteit per productgroep; dynamisch"},
+  {id:93, land:"BE", naam:"Machineering",             platform:"Eigen platform",         methode:"JS_RENDERED",    url:"https://www.machineering.eu/en/visit/exhibitors/",                                              note:"147 exposanten (2025); zoekfunctie dynamisch"},
+  {id:94, land:"BE", naam:"Horeca Expo Gent",         platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.horecaexpo.be/nl/exhibitors/",                                                     note:"600+ exposanten; Easyfairs platform"},
+  {id:95, land:"BE", naam:"Batibouw",                 platform:"Eigen (fair.batibouw.com)",methode:"JS_RENDERED",  url:"https://www.batibouw.com/nl/lijst-van-exposanten/zoek-een-exposant",                           note:"300+ exposanten via zoekmachine; volledig dynamisch"},
+  {id:96, land:"BE", naam:"Agriflanders",             platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://www.agriflanders.be/en/bezoekers-exposantenlijst/",                                     note:"Statische HTML per categorie; twee versies (bezoekers + exposanten-view)"},
+  {id:97, land:"DE", naam:"FIBO",                     platform:"RX / Reed Exhibitions",  methode:"JS_RENDERED",    url:"https://www.fibo.com/germany/de-de/ausstellerverzeichnis.html",                                 note:"RX-platform; 1.000+ exposanten via JavaScript-API"},
+  {id:98, land:"BE", naam:"Prowood",                  platform:"Eigen CMS",              methode:"JS_RENDERED",    url:"https://www.prowood-fair.be/en/exhibitors?brands=All&page=1",                                   note:"Merkfilter en paginatie in URL; dynamisch geladen"},
+  {id:99, land:"BE", naam:"InterSolution",            platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://intersolution.be/en/visit/exhibitor-list",                                              note:"130 bedrijven als statische HTML; press-versie ook beschikbaar"},
+
+  // ── BATCH 6 — BE C-lijst + DE A-lijst ──────────────────────────────────────
+  {id:100,land:"BE", naam:"Install Day Belgium",       platform:"WordPress",              methode:"PDF_ONLY",       url:"https://www.installday.be/exposanten/",                                                         note:"Exposantengids als downloadbare PDF (/wp-content/uploads/); geen HTML-lijst"},
+  {id:101,land:"BE", naam:"Worksafe Belgium",          platform:"Easyfairs",              methode:"JS_RENDERED",    url:"https://www.worksafe.be/en/exhibitors/",                                                        note:"Easyfairs My Easyfairs; SPA-structuur"},
+  {id:102,land:"BE", naam:"Solar Solutions Kortrijk",  platform:"Eigen CMS",              methode:"JS_RENDERED",    url:"https://en.solarsolutionskortrijk.be/for-visitors/general-information/exhibitor-list/",         note:"Filterbare lijst op type/productcategorie; dynamisch"},
+  {id:103,land:"BE", naam:"Seafood Expo Global",       platform:"SmallWorldLabs SPA",     methode:"JS_RENDERED",    url:"https://www.seafoodexpo.com/global/exhibitor-lists/",                                           note:"Extern platform (seg2025.smallworldlabs.com); JavaScript-SPA"},
+  {id:104,land:"BE", naam:"Busworld Europe",           platform:"ExpoPlatform",           methode:"LOGIN_REQUIRED", url:"",                                                                                             note:"ExpoPlatform achter login via Busworld App/ticket"},
+  {id:105,land:"BE", naam:"Matexpo",                  platform:"Xporience",              methode:"JS_RENDERED",    url:"https://www.matexpo.com/en/visitor/exhibitors-list-2025",                                       note:"Xporience-platform; Apify-scraper beschikbaar voor dit formaat"},
+  {id:106,land:"BE", naam:"Polyclose",                platform:"Eigen CMS",              methode:"HTML_SCRAPING",  url:"https://polyclose.be/en/exhibitors/list",                                                       note:"Statische alfabetische lijst direct op /en/exhibitors/list; pagineerbaar"},
+  {id:107,land:"DE", naam:"HANNOVER MESSE",           platform:"Deutsche Messe",         methode:"JS_RENDERED",    url:"https://www.hannovermesse.de/en/search/?category=ep",                                           note:"JavaScript-gedreven zoekinterface; Apify Deutsche Messe scraper beschikbaar"},
+  {id:108,land:"DE", naam:"AGRITECHNICA",             platform:"NürnbergMesse",          methode:"JS_RENDERED",    url:"https://www.agritechnica.com/en/exhibitor-directory/exhibitors-2025",                           note:"Digital platform SPA; gepagineerde API-calls (?pageNumber=X&limit=12)"},
+  {id:109,land:"DE", naam:"MEDICA",                   platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.medica-tradefair.com/en/Exhibitors_Products/Exhibitor_index_A-Z",                  note:"vis/v1 platform; A-Z index deels statisch maar volledige data vereist JS"},
+  {id:110,land:"DE", naam:"LogiMAT",                  platform:"Drupal CMS",             methode:"HTML_SCRAPING",  url:"https://www.logimat-messe.de/en/fair/exhibitor-directory",                                      note:"Drupal/CMS; HTML-directory met filteropties, grotendeels statisch scrapable"},
+  {id:111,land:"DE", naam:"AMB Stuttgart",            platform:"Messe Stuttgart",        methode:"JS_RENDERED",    url:"https://www.messe-stuttgart.de/amb/en/exhibition/exhibitors-products/exhibitor-index/",         note:"Infinite scroll en lazy loading; Apify Messe Stuttgart scraper beschikbaar"},
+  {id:112,land:"DE", naam:"SPS",                      platform:"Mesago (Messe Frankfurt)",methode:"JS_RENDERED",   url:"https://sps.mesago.com/nuernberg/en/exhibitor-search.html",                                     note:"Mesago SPA; detailpagina's via /exhibitor-search.detail.html/"},
+  {id:113,land:"DE", naam:"Formnext",                 platform:"Mesago (Messe Frankfurt)",methode:"JS_RENDERED",   url:"https://formnext.mesago.com/frankfurt/en/exhibitor-search.html",                               note:"Zelfde Mesago platform als SPS"},
+  {id:114,land:"DE", naam:"Anuga",                    platform:"Koelnmesse",             methode:"HTML_SCRAPING",  url:"https://www.anuga.com/anuga-exhibitors/list-of-exhibitors/",                                    note:"Koelnmesse HTML-template /list-of-exhibitors/; Apify Koelnmesse scraper"},
+  {id:115,land:"DE", naam:"ISM Cologne",              platform:"Koelnmesse",             methode:"HTML_SCRAPING",  url:"https://www.ism-cologne.com/ism-cologne-exhibitors/list-of-exhibitors/",                        note:"Zelfde Koelnmesse HTML-template; statisch pagineerbaar"},
+  {id:116,land:"DE", naam:"spoga+gafa",               platform:"Koelnmesse",             methode:"HTML_SCRAPING",  url:"https://www.spogagafa.com/spoga-gafa-exhibitors/list-of-exhibitors/",                           note:"Koelnmesse template; filterbaar op hal, herkomst, productgroep"},
+  {id:117,land:"DE", naam:"Interzum",                 platform:"Koelnmesse",             methode:"HTML_SCRAPING",  url:"https://www.interzum.com/en/interzum-exhibitors/list-of-exhibitors/",                           note:"Zelfde Koelnmesse HTML-template"},
+  {id:118,land:"DE", naam:"interpack",                platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.interpack.com/en/Exhibitors_Products/Exhibitors_Products_2026/Exhibitors_Index_A-Z",note:"vis/v1 platform; A-Z semi-statisch maar zoekinterface JS; PDF download beschikbaar"},
+  {id:119,land:"DE", naam:"Embedded World",           platform:"NürnbergMesse",          methode:"JS_RENDERED",    url:"https://www.embedded-world.de/en/exhibitors-products/find-exhibitors",                          note:"NürnbergMesse JS-interface; Apify NürnbergMesse scraper beschikbaar"},
+
+  // ── BATCH 7 — DE B-lijst + Köln ─────────────────────────────────────────────
+  {id:120,land:"DE", naam:"FachPack",                 platform:"NürnbergMesse",          methode:"JS_RENDERED",    url:"https://www.fachpack.de/en/exhibitors-products/find-exhibitors",                               note:"NürnbergMesse; Apify scraper beschikbaar"},
+  {id:121,land:"DE", naam:"FRUIT LOGISTICA",          platform:"Virtual Market SPA",     methode:"JS_RENDERED",    url:"https://www.virtualmarket.fruitlogistica.com/en/list-of-exhibitors",                           note:"Aparte Virtual Market Place SPA; ook basislijst op fruitlogistica.com/en/exhibitors"},
+  {id:122,land:"DE", naam:"Automechanika Frankfurt",  platform:"Messe Frankfurt",        methode:"JS_RENDERED",    url:"https://automechanika.messefrankfurt.com/frankfurt/en/exhibitor-search.html",                  note:"Messe Frankfurt exhibitor-search.html; Apify Messe Frankfurt scraper"},
+  {id:123,land:"DE", naam:"ISH Frankfurt",            platform:"Messe Frankfurt",        methode:"JS_RENDERED",    url:"https://ish.messefrankfurt.com/frankfurt/en/exhibitor-search.html",                            note:"Zelfde Messe Frankfurt platform als Automechanika"},
+  {id:124,land:"DE", naam:"Light + Building",         platform:"Messe Frankfurt",        methode:"JS_RENDERED",    url:"https://light-building.messefrankfurt.com/frankfurt/en/exhibitor-search.html",                 note:"Messe Frankfurt; 2.000+ exposanten filterbaar"},
+  {id:125,land:"DE", naam:"Motek Stuttgart",          platform:"Schall Messen",          methode:"JS_RENDERED",    url:"https://www.motek-messe.de/en/exhibitor-index/",                                               note:"Schall Messen; infinite scroll, Apify Messe Stuttgart scraper"},
+  {id:126,land:"DE", naam:"Control Stuttgart",        platform:"Schall Messen",          methode:"JS_RENDERED",    url:"https://www.control-messe.de/en/list-of-exhibitors/",                                          note:"Zelfde Schall Messen platform als Motek"},
+  {id:127,land:"DE", naam:"Uniti expo",               platform:"Messe Stuttgart",        methode:"JS_RENDERED",    url:"https://www.uniti-expo.de/en/exhibitors/exhibitor-directory",                                  note:"Interactief portaal met hallmap en filters; 461+ bedrijven"},
+  {id:128,land:"DE", naam:"Gamescom",                 platform:"Gamescom SPA",           methode:"JS_RENDERED",    url:"https://exhibitors.gamescom.global/en/gamescom-exhibitors/list-of-exhibitors/",                note:"Aparte subdomain exhibitors.gamescom.global; JS vereist (JS must be enabled)"},
+  {id:129,land:"DE", naam:"DMEXCO",                   platform:"Community.dmexco.com",   methode:"LOGIN_REQUIRED", url:"",                                                                                             note:"Volledige lijst achter community.dmexco.com registratiemuur"},
+  {id:130,land:"DE", naam:"ORGATEC",                  platform:"Koelnmesse Xporience",   methode:"JS_RENDERED",    url:"https://www.orgatec.com/orgatec-exhibitors/list-of-exhibitors/",                              note:"Koelnmesse Xporience; Apify Koelnmesse scraper; 1.400+ exposanten"},
+  {id:131,land:"DE", naam:"THE TIRE COLOGNE",         platform:"Koelnmesse Xporience",   methode:"JS_RENDERED",    url:"https://www.thetire-cologne.com/ttc-exhibitors/list-of-exhibitors/",                          note:"Koelnmesse Xporience; zelfde structuur als ORGATEC"},
+  {id:132,land:"DE", naam:"iVT Expo",                 platform:"PHP eigen CMS",          methode:"HTML_SCRAPING",  url:"https://ivtexpo.com/exhibitor-list",                                                           note:"PHP site; statische/semi-statische lijst met paginering (/exhibitor-list-b, ?page=3)"},
+  {id:133,land:"DE", naam:"FILTECH",                  platform:"Vue.js eigen platform",  methode:"JS_RENDERED",    url:"https://filtech.de/exhibition/exhibitor-list/",                                                note:"Vue.js framework ({{exhibitor.country}} template syntax); client-side rendering"},
+  {id:134,land:"DE", naam:"EuroShop",                 platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.euroshop-tradefair.com/en/Exhibitors_Products/Exhibitor_Index_A-Z",               note:"vis/v1 platform; Apify Messe Düsseldorf scraper"},
+  {id:135,land:"DE", naam:"ProWein",                  platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.prowein.com/vis/v1/en/search",                                                     note:"vis/v1; alfabetisch via /vis/v1/en/directory/[letter]; 140+ landen"},
+  {id:136,land:"DE", naam:"K Düsseldorf",             platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.k-online.com/en/Exhibitors_Products/All_Exhibitors_Products_2025/Exhibitor_Index_A-Z",note:"vis/v1 platform; volgende editie K 2028"},
+  {id:137,land:"DE", naam:"drupa",                    platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.drupa.com/vis/v1/en/directory/a",                                                  note:"vis/v1; 1.600+ exposanten; volgende editie 2028"},
+  {id:138,land:"DE", naam:"Valve World Expo",         platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.valveworldexpo.com/en/Exhibitors_Products/Exhibitor_Index_A-Z",                   note:"vis/v1; 219 exposanten; volgende editie december 2026"},
+  {id:139,land:"DE", naam:"wire Düsseldorf",          platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.wire-tradefair.com/en/Exhibitors_Products/Exhibitor_Index_A-Z",                   note:"vis/v1; gecombineerd met Tube Düsseldorf"},
+
+  // ── BATCH 8 — DE Düsseldorf/Hannover/Stuttgart/Berlin ──────────────────────
+  {id:140,land:"DE", naam:"Tube Düsseldorf",          platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.tube-tradefair.com/en/Exhibitors_Products/Exhibitor_Index_A-Z",                   note:"vis/v1; data via API-calls"},
+  {id:141,land:"DE", naam:"COMPAMED",                 platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.compamed-tradefair.com/en/Exhibitors_Products/All_Exhibitors_Products_2025/Exhibitor_index_A-Z",note:"vis/v1; loopt naast MEDICA"},
+  {id:142,land:"DE", naam:"A+A Düsseldorf",           platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.aplusa-online.com/en/Exhibitors_Products/Exhibitor_Index_A-Z",                    note:"vis/v1; per categorie/letter dynamisch"},
+  {id:143,land:"DE", naam:"Beauty Düsseldorf",        platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.beauty-duesseldorf.com/en/Exhibitors_Products/All_Exhibitors_Products/Exhibitor_Index_A-Z",note:"vis/v1 infrastructuur"},
+  {id:144,land:"DE", naam:"TOP HAIR",                 platform:"Messe Düsseldorf vis/v1",methode:"JS_RENDERED",    url:"https://www.top-hair-international.com/en/Exhibitors_Products/All_Exhibitors_Products_2025/Exhibitor_Index_A-Z",note:"vis/v1 platform"},
+  {id:145,land:"DE", naam:"IAA Transportation",       platform:"Eigen SPA (subdomain)",  methode:"JS_RENDERED",    url:"https://www.iaa-transportation.com/en/exhibitors/useful-information/exhibitor-directory",       note:"Subdomain exhibitors.iaa-transportation.com; moderne SPA"},
+  {id:146,land:"DE", naam:"DOMOTEX",                  platform:"Deutsche Messe",         methode:"HTML_SCRAPING",  url:"https://www.domotex.de/en/expo/exhibitor-index/",                                              note:"Statische pagineerbare HTML-index (hal, herkomst, productgroep); geen login"},
+  {id:147,land:"DE", naam:"LIGNA",                    platform:"Deutsche Messe",         methode:"HTML_SCRAPING",  url:"https://www.ligna.de/en/expo/exhibitor-index/",                                                note:"Deutsche Messe; statische HTML + CSV-exportfunctie"},
+  {id:148,land:"DE", naam:"EuroBLECH",               platform:"RX Global",              methode:"HTML_SCRAPING",  url:"https://www.euroblech.com/en-gb/exhibitor-list.html",                                          note:"Alfabetische statische HTML-lijst; publiek zonder login, pagineerbaar"},
+  {id:149,land:"DE", naam:"R+T Stuttgart",            platform:"Messe Stuttgart",        methode:"HTML_SCRAPING",  url:"https://www.messe-stuttgart.de/r-t/en/exhibition/exhibitors-products/exhibitor-index/",         note:"Statische HTML-exhibitor index met hal- en standnummers"},
+  {id:150,land:"DE", naam:"Vision Stuttgart",         platform:"Messe Stuttgart",        methode:"HTML_SCRAPING",  url:"https://www.messe-stuttgart.de/vision/en/exhibition/exhibitors-products/provisional-list-of-exhibitors/",note:"Voorlopige + definitieve exposantenlijst als publieke HTML-pagina"},
+  {id:151,land:"DE", naam:"O&S SurfaceTechnology",   platform:"Deutsche Messe",         methode:"HTML_SCRAPING",  url:"https://www.surface-technology-germany.de/en/expo/exhibitor-index/",                           note:"Deutsche Messe platform; statische HTML-index per hal/herkomst/productgroep"},
+  {id:152,land:"DE", naam:"BIOFACH",                  platform:"Talque SPA (NürnbergMesse)",methode:"JS_RENDERED", url:"https://www.biofach.de/en/exhibitors-products",                                               note:"Talque platform; dynamisch via catalogus-ID parameters"},
+  {id:153,land:"DE", naam:"Spielwarenmesse",          platform:"Eigen SPA (digital.spielwarenmesse.de)",methode:"JS_RENDERED",url:"https://www.spielwarenmesse.de/en/exhibitors-list/",                             note:"Modern interactief platform; digitaal op aparte subdomain"},
+  {id:154,land:"DE", naam:"ITB Berlin",               platform:"ITB Navigator SPA",      methode:"JS_RENDERED",    url:"https://www.itb.com/en/itb-berlin-for-visitors/exhibitor-list",                                note:"navigate.itb.com; SPA met hal-plattegrond en filterlogica"},
+  {id:155,land:"DE", naam:"IFA Berlin",               platform:"Eigen SPA",              methode:"JS_RENDERED",    url:"https://www.ifa-berlin.com/exhibitors",                                                        note:"1.900+ bedrijven dynamisch geladen; geen statische tabel"},
+  {id:156,land:"DE", naam:"InnoTrans",               platform:"Messe Berlin",            methode:"PDF_ONLY",       url:"https://www.innotrans.de/en/extrapages/download-center",                                       note:"Officieel Exposantenverzeichnis als PDF via Messe Berlin CDN; geen HTML lijst"},
+  {id:157,land:"DE", naam:"Grüne Woche",              platform:"Messe Berlin",           methode:"JS_RENDERED",    url:"https://www.gruenewoche.de/en/about-us/exhibitor-list",                                        note:"Messe Berlin; dynamische directory; ook app beschikbaar"},
+  {id:158,land:"DE", naam:"Ambiente Frankfurt",       platform:"Messe Frankfurt MPM",    methode:"JS_RENDERED",    url:"https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.html",                       note:"MPM platform; interactieve zoekfunctie; detailpagina's hebben statische URL"},
+  {id:159,land:"DE", naam:"ACHEMA",                   platform:"myACHEMA / eigen",       methode:"JS_RENDERED",    url:"https://www.achema.de/en/exhibitors",                                                          note:"Basislijst publiek; volledig Exhibitor Portal achter myACHEMA-login"},
+
+  // ── BATCH 9 — DE München + Hamburg ──────────────────────────────────────────
+  {id:160,land:"DE", naam:"IAA Mobility",            platform:"jl.medien GmbH SPA",     methode:"JS_RENDERED",    url:"https://exhibitors.iaa-mobility.com/exhibitordirectory/2025/list-of-exhibitors/",              note:"Aparte subdomain; elk bedrijf eigen detailpagina; JS vereist"},
+  {id:161,land:"DE", naam:"bauma",                   platform:"Messe München SPA",       methode:"JS_RENDERED",    url:"https://exhibitors.bauma.de/en/exhibitors-and-products/exhibitors-brand-names",                note:"exhibitors.bauma.de; interactief met hal-filters; JSON-API onderschepbaar"},
+  {id:162,land:"DE", naam:"electronica",             platform:"Messe München SPA",       methode:"JS_RENDERED",    url:"https://exhibitors.electronica.de/exhibitor-portal/2024/start/",                              note:"Zelfde Messe München /exhibitor-portal/JAAR/ structuur als productronica"},
+  {id:163,land:"DE", naam:"productronica",           platform:"Messe München SPA",       methode:"JS_RENDERED",    url:"https://exhibitors.productronica.com/exhibitor-portal/2025/start/",                           note:"Identiek platform als electronica; geen login voor bekijken"},
+  {id:164,land:"DE", naam:"IFAT",                    platform:"Messe München SPA",       methode:"JS_RENDERED",    url:"https://exhibitors.ifat.de/en/exhibitors-products/exhibitors-brands",                         note:"exhibitors.ifat.de; zelfde Messe München structuur; JSON-API"},
+  {id:165,land:"DE", naam:"Transport Logistic",      platform:"Messe München SPA",       methode:"JS_RENDERED",    url:"https://transportlogistic.de/en/trade-fair/exhibitor-directory/",                             note:"Messe München; filteropties en dynamisch ingeladen bedrijfsprofielen"},
+  {id:166,land:"DE", naam:"Automatica",              platform:"NürnbergMesse SPA",       methode:"JS_RENDERED",    url:"https://exhibitors.automatica-munich.com/en/exhibitors-details/exhibitors-brands/",           note:"NürnbergMesse structuur als bauma; PDF/Excel download ook beschikbaar"},
+  {id:167,land:"DE", naam:"OutDoor by ISPO",         platform:"ISPO SPA (outdoorexhibitors.ispo.com)",methode:"JS_RENDERED",url:"https://outdoorexhibitors.ispo.com/onlinecatalog/2024/start/",                    note:"Aparte subdomain; online catalogus vereist JS"},
+  {id:168,land:"DE", naam:"ISPO Munich",             platform:"ISPO SPA (munichexhibitors.ispo.com)",methode:"JS_RENDERED",url:"https://munichexhibitors.ispo.com/onlinecatalog/2025/",                            note:"Bevestigd: 'You need to enable JavaScript to run this app'"},
+  {id:169,land:"DE", naam:"Internorga",              platform:"Hamburg Messe",           methode:"JS_RENDERED",    url:"https://www.internorga.com/en/exhibit-visit/exhibitor-directory",                             note:"Hamburg Messe platform; zoek/memos dynamisch; geen login"},
+  {id:170,land:"DE", naam:"SMM Hamburg",             platform:"Hamburg Messe",           methode:"JS_RENDERED",    url:"https://www.smm-hamburg.com/exhibit-visit/exhibitor-directory",                              note:"Zelfde Hamburg Messe platform; SMM Connect portal heeft extra login-functies"},
+  {id:171,land:"DE", naam:"WindEnergy Hamburg",      platform:"Hamburg Messe",           methode:"JS_RENDERED",    url:"https://www.windenergyhamburg.com/exhibit-visit/exhibitor-directory",                        note:"Hamburg Messe platform; ook statische PDF-brochure beschikbaar"},
+  {id:172,land:"DE", naam:"CPhI Frankfurt",          platform:"Informa Markets",         methode:"LOGIN_REQUIRED", url:"https://exhibitors.cphi.com/cpww25/",                                                          note:"Gratis 'buyer account' of login vereist voor volledige lijst"},
+];
+
+// ── Render ──────────────────────────────────────────────────────────────────
+let currentFilter = 'ALL';
+
+function countryFlag(land) {
+  return `<span class="country ${land.toLowerCase()}">${land}</span>`;
+}
+
+function buildRow(fair) {
+  const urlCell = fair.url
+    ? `<a class="url-link" href="${fair.url}" target="_blank" rel="noopener">${fair.url.replace(/^https?:\/\//,'').substring(0,60)}${fair.url.length>63?'…':''}</a>`
+    : '<span style="color:#475569">—</span>';
+  return `<tr class="row-${fair.methode}" data-methode="${fair.methode}" data-naam="${fair.naam.toLowerCase()}" data-platform="${fair.platform.toLowerCase()}" data-note="${fair.note.toLowerCase()}">
+    <td style="color:#475569;white-space:nowrap">${fair.id}</td>
+    <td>${countryFlag(fair.land)}</td>
+    <td style="font-weight:500;min-width:180px">${fair.naam}</td>
+    <td><span class="platform-tag">${fair.platform}</span></td>
+    <td><span class="badge badge-${fair.methode}">${fair.methode.replace('_',' ')}</span></td>
+    <td style="min-width:200px">${urlCell}</td>
+    <td style="min-width:220px;color:#94a3b8">${fair.note}</td>
+  </tr>`;
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = FAIRS.filter(f => {
+    const matchFilter = currentFilter === 'ALL' || f.methode === currentFilter;
+    const matchSearch = !q || f.naam.toLowerCase().includes(q) || f.platform.toLowerCase().includes(q) || f.note.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  }).map(buildRow).join('');
+
+  // Update counts
+  const counts = {};
+  FAIRS.forEach(f => { counts[f.methode] = (counts[f.methode]||0)+1; });
+  document.getElementById('cnt-html').textContent  = counts['HTML_SCRAPING']  || 0;
+  document.getElementById('cnt-xml').textContent   = counts['XML_FEED']       || 0;
+  document.getElementById('cnt-js').textContent    = counts['JS_RENDERED']    || 0;
+  document.getElementById('cnt-login').textContent = counts['LOGIN_REQUIRED'] || 0;
+  document.getElementById('cnt-pdf').textContent   = counts['PDF_ONLY']       || 0;
+  document.getElementById('cnt-nf').textContent    = counts['NOT_FOUND']      || 0;
+  document.getElementById('cnt-total').textContent = FAIRS.length;
+}
+
+function filter(methode, btn) {
+  currentFilter = methode;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+document.getElementById('search').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
